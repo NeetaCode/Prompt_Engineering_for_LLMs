@@ -222,6 +222,60 @@ Caches evaluation scores to reduce repeated API calls.
 
 ---
 
+## System Architecture
+
+The system follows a simple pipeline-based architecture for prompt generation, response generation, and evaluation.
+
+```text
+Kaggle Dataset
+     |
+     v
+Load Dataset with Pandas
+     |
+     v
+Analyze Dataset
+     |
+     v
+Generate Structured Prompts
+     |
+     v
+Mistral Large LLM API
+     |
+     v
+Generated Responses
+     |
+     v
+Evaluation Layer
+ ┌───────────────┬───────────────┐
+ |               |               |
+ v               v
+BERTScore       GPTScore
+ |               |
+ v               v
+Final Scores and Evaluation Results
+     |
+     v
+Save Outputs
+ ┌──────────────────────┬──────────────────────┬──────────────────────┐
+ |                      |                      |
+ v                      v                      v
+final_results.csv   mistral_output.pkl   gpt_scores_cache.json
+```
+
+### Architecture Flow
+
+1. The Kaggle dataset is downloaded using KaggleHub.
+
+2. The dataset is loaded and analyzed using Pandas.
+
+3. Each input prompt is converted into a structured prompt using step-by-step reasoning.
+
+4. The structured prompt is sent to the Mistral Large model through the Mistral API.
+
+5. The generated response is evaluated using BERTScore and GPTScore.
+
+6. Final results are saved into CSV, Pickle, and JSON files for future analysis.
+
 ## Future Improvements
 
 - Add support for multiple LLM providers
